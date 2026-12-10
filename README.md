@@ -84,9 +84,10 @@ restart the hourly counts are restored from the changelog, the totals rebuilt, a
 
 ## Deploy (GlueOps cluster)
 
-1. Build and push the image: `docker build -t <registry>/ip-agg-streams:0.2.0 . && docker push <registry>/ip-agg-streams:0.2.0`
+1. Pick an image: every release publishes `ghcr.io/glueops/ip-aggs-steams:vX.Y.Z` (see [Releases](#releases)), or build
+   your own: `docker build -t <registry>/ip-agg-streams:<tag> . && docker push <registry>/ip-agg-streams:<tag>`
 2. Start the app (creates `otlp-spans-ip` with 6 partitions on the Tempo broker in an init container):
-   `IMAGE=<registry>/ip-agg-streams:0.2.0 ./deploy/run.sh apply`
+   `IMAGE=ghcr.io/glueops/ip-aggs-steams:vX.Y.Z ./deploy/run.sh apply`
 3. Turn on the span copy in `otel-collector-helm-chart`: `collector.ipAggKafka.enabled: true`. The copy runs in its own
    pipeline that drops everything but SERVER spans and their client IP (`collector.ipAggKafka.keepAttributes`):
    `http.target`, `http.route`, `http.method`, every other attribute, the span name, events and resource attributes
@@ -143,6 +144,15 @@ counted as if they were IPs.
 mvn test        # parser, IP normalizer, window view, remote-write encoding, staleness, rolling window (TopologyTestDriver)
 mvn package     # target/ip-agg-streams-0.1.0-SNAPSHOT.jar
 ```
+
+## Releases
+
+[Conventional Commits](https://www.conventionalcommits.org/) on `main` drive the version:
+
+- `.github/workflows/release-please.yaml` keeps a release PR open that bumps the version and updates `CHANGELOG.md`.
+  Merging it creates the GitHub release and the `vX.Y.Z` tag. `feat:` bumps the minor version, `fix:` the patch.
+- `.github/workflows/container_image.yaml` runs on that tag (or by hand, `workflow_dispatch`) and pushes the image to
+  `ghcr.io/glueops/ip-aggs-steams`, tagged with the version and the short and long commit SHA.
 
 ## Limits of the POC
 
