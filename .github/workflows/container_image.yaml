@@ -4,6 +4,9 @@ on:
   push:
     tags:
       - 'v*'
+    # TEMP: test run on the feature branch; remove before merging
+    branches:
+      - feature/github-actions
   workflow_dispatch:
 
 env:

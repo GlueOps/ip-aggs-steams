@@ -12,7 +12,8 @@ name: release-please
 # workflows.
 on:
   push:
-    branches: [main]
+    # TEMP: feature/github-actions for a test run; remove before merging
+    branches: [main, feature/github-actions]
 
 # Don't let overlapping pushes race on the release PR.
 concurrency:
@@ -39,3 +40,4 @@ jobs:
           token: ${{ steps.app-token.outputs.token }}
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
+          target-branch: ${{ github.ref_name }}
