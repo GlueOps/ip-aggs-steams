@@ -7,7 +7,7 @@ COPY src src
 RUN mvn -q -B -DskipTests package
 
 # glibc base (not alpine): snappy-java and RocksDB ship glibc native libraries.
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre@sha256:dfc3c9a1ed9f76349636383b3d207457dbf79738a392d6318a02a4f893931658
 RUN useradd --system --uid 10001 app && mkdir /state && chown app /state
 WORKDIR /app
 COPY --from=build /src/target/ip-agg-streams-*.jar app.jar
